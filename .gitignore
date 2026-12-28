@@ -1,0 +1,13 @@
+bin/
+obj/
+发布版/
+当前版本/
+*.zip
+*.user
+*.suo
+artifacts/
+.vs/
+.env*
+settings.json
+*.pfx
+*.pubxml.user

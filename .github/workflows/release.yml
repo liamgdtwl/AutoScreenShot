@@ -1,0 +1,31 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+      - name: Validate tag and build
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF_NAME -cnotmatch '\Av[0-9]+\.[0-9]+\.[0-9]+\z') { throw 'Invalid tag' }
+          ./release.ps1 -Version ($env:GITHUB_REF_NAME.Substring(1))
+      - name: Publish Windows x64 ZIP
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = "Windows x64 · 请安装 .NET 8 Windows Desktop Runtime x64，完整解压后运行 AutoScreenShot.exe。启用自动清理前请设置专用文件夹。"
+          gh release create "$env:GITHUB_REF_NAME" artifacts/AutoScreenShot.zip --verify-tag --title "AutoScreenShot $env:GITHUB_REF_NAME" --notes "$notes" --generate-notes
+          if ($LASTEXITCODE) { throw 'Release failed' }
